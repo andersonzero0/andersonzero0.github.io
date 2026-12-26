@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import {
   ArrowUpRight,
+  BookOpen,
   Briefcase,
   Copy,
   FileText,
@@ -162,6 +163,20 @@ export function CommandPalette({
           >
             <Copy className="text-ink-soft" />
             <span>{t.command.copyEmail}</span>
+          </CommandItem>
+          <CommandItem
+            onSelect={() => {
+              window.open(
+                "https://andersonzero0.github.io/blog/",
+                "_blank",
+                "noopener,noreferrer"
+              );
+              onOpenChange(false);
+            }}
+          >
+            <BookOpen className="text-ink-soft" />
+            <span>{t.command.openBlog}</span>
+            <ArrowUpRight className="ml-auto h-3.5 w-3.5 text-ink-soft" />
           </CommandItem>
           <CommandItem
             onSelect={() => {

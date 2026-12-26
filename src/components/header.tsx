@@ -86,6 +86,14 @@ export function Header({ onOpenCommand }: HeaderProps) {
               {item.label}
             </a>
           ))}
+          <a
+            href="https://andersonzero0.github.io/blog/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="whitespace-nowrap text-[13px] text-ink-muted transition-colors hover:text-ink"
+          >
+            {t.nav.blog} ↗
+          </a>
         </nav>
 
         {/* Locale switcher + quiet utilities */}
@@ -173,6 +181,15 @@ export function Header({ onOpenCommand }: HeaderProps) {
                 {item.label}
               </a>
             ))}
+            <a
+              href="https://andersonzero0.github.io/blog/"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMenuOpen(false)}
+              className="text-sm font-medium text-ink"
+            >
+              {t.nav.blog} ↗
+            </a>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-4 border-t border-hairline pt-4 text-xs">
               <div className="flex items-center">
                 {LOCALES.map((loc, idx) => (

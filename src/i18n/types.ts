@@ -49,6 +49,7 @@ export interface TranslationContent {
     experience: string;
     stack: string;
     contact: string;
+    blog: string;
     cv: string;
     searchPlaceholder: string;
     toggleTheme: string;
@@ -146,6 +147,7 @@ export interface TranslationContent {
     switchLight: string;
     switchDark: string;
     copyEmail: string;
+    openBlog: string;
     openCv: string;
     empty: string;
     shortcutHint: string;

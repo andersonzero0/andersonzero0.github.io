@@ -103,6 +103,15 @@ export function Hero({ onSelectProject }: HeroProps) {
                 </a>
 
                 <a
+                  href="https://andersonzero0.github.io/blog/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[13.5px] text-hero-muted underline decoration-hero-hairline underline-offset-[5px] transition-colors hover:text-hero-fg hover:decoration-hero-fg"
+                >
+                  {t.nav.blog} ↗
+                </a>
+
+                <a
                   href="https://github.com/andersonzero0"
                   target="_blank"
                   rel="noopener noreferrer"

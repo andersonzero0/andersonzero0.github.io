@@ -143,6 +143,14 @@ export function Footer() {
                     {t.nav.stack}
                   </button>
                   <a
+                    href="https://andersonzero0.github.io/blog/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-transparent underline-offset-4 transition-colors hover:text-footer-fg hover:decoration-footer-fg"
+                  >
+                    {t.nav.blog} ↗
+                  </a>
+                  <a
                     href="https://github.com/andersonzero0"
                     target="_blank"
                     rel="noopener noreferrer"
