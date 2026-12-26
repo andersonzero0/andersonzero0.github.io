@@ -1,162 +1,78 @@
-interface Experience {
-  version: string;
-  company: string;
-  period: string;
-  role: string;
-  description: string;
-  achievements: string[];
-}
-
-interface ExperienceItemProps {
-  experience: Experience;
-  isLast?: boolean;
-}
-
-function ExperienceItem({ experience, isLast = false }: ExperienceItemProps) {
-  return (
-    <div className={`relative pl-12 ${!isLast ? "pb-16" : "pb-0"}`}>
-      {/* Timeline Dot */}
-      <div className="absolute left-0 top-1.5 w-6 h-6 bg-background border-2 border-primary rounded-full flex items-center justify-center">
-        <div className="w-2 h-2 bg-primary rounded-full" />
-      </div>
-
-      {/* Content */}
-      <div className="space-y-3">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-          <div className="space-y-1">
-            <div className="flex items-center gap-3">
-              <span className="font-label text-xs text-primary uppercase tracking-[0.3em]">
-                {experience.version}
-              </span>
-              <span className="text-xs font-mono text-on-surface-variant">
-                {experience.period}
-              </span>
-            </div>
-            <h3 className="text-2xl font-headline font-bold uppercase tracking-tight">
-              {experience.company}
-            </h3>
-            <p className="text-sm font-label text-on-surface-variant uppercase tracking-wide">
-              {experience.role}
-            </p>
-          </div>
-        </div>
-
-        {/* Description */}
-        <p className="text-on-surface-variant leading-relaxed">
-          {experience.description}
-        </p>
-
-        {/* Achievements */}
-        {experience.achievements.length > 0 && (
-          <ul className="space-y-2 text-sm text-on-surface-variant">
-            {experience.achievements.map((achievement, index) => (
-              <li key={index} className="flex items-start gap-2">
-                <span className="text-primary mt-1">▸</span>
-                <span>{achievement}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </div>
-  );
-}
-
-const experiencesData: Experience[] = [
-  {
-    version: "v5.0",
-    company: "Teddy Open Finance",
-    period: "Nov 2025 - Atual",
-    role: "Engenheiro de Software Backend II",
-    description:
-      "Atuacao no backend da plataforma White Label para solucoes financeiras personalizadas, com foco em sustentacao, evolucao continua e alta confiabilidade.",
-    achievements: [
-      "Contribuicao na migracao de backend v1 para v2 com mapeamento de tabelas e scripts de migracao",
-      "Desenvolvimento de orquestrador para ordenacao de migracao por dependencias",
-      "Implementacao de propagacao multi-tenant com AWS SQS e DynamoDB",
-      "Criacao de historico de execucao para auditabilidade e seguranca",
-    ],
-  },
-  {
-    version: "v4.0",
-    company: "Teddy Open Finance",
-    period: "Abr 2025 - Nov 2025",
-    role: "Engenheiro de Software Backend I",
-    description:
-      "Inicio da trajetoria na Teddy com desenvolvimento backend de APIs REST e operacoes criticas da plataforma financeira.",
-    achievements: [
-      "Melhorias continuas de performance e estabilidade da plataforma",
-      "Atuacao em AWS S3, SQS e DynamoDB para operacoes assicronas",
-      "Suporte a entregas multi-tenant com foco em escalabilidade",
-    ],
-  },
-  {
-    version: "v3.0",
-    company: "We Stand",
-    period: "Set 2024 - Abr 2025",
-    role: "Desenvolvedor Backend",
-    description:
-      "Desenvolvimento da plataforma para negociacao e contratacao de servicos de construcao de stands em eventos.",
-    achievements: [
-      "Implementacao de backend com NestJS, PostgreSQL e TypeORM",
-      "Suporte ao fluxo de comunicacao entre fornecedores e clientes",
-      "Base para gerenciamento de contratos e pagamentos",
-    ],
-  },
-  {
-    version: "v2.0",
-    company: "Qualitare",
-    period: "Set 2024 - Abr 2025",
-    role: "Desenvolvedor Backend",
-    description:
-      "Criacao de sistema de gestao para haras, incluindo controle financeiro e operacao diaria.",
-    achievements: [
-      "Cadastro e acompanhamento de animais, treinadores e competicoes",
-      "Estruturacao de modulos de gestao financeira",
-      "Backend robusto com NestJS, PostgreSQL e TypeORM",
-    ],
-  },
-  {
-    version: "v1.0",
-    company: "StageTree",
-    period: "Ago 2023 - Abr 2025",
-    role: "Desenvolvedor Fullstack e Estagiario",
-    description:
-      "Desenvolvimento de microservico de chat real-time e de sistemas de gestao para diferentes segmentos, participando de todo o ciclo de desenvolvimento.",
-    achievements: [
-      "Reducao de 40% no tempo de entrega de mensagens com WebSockets e Redis",
-      "Integracao com Kafka para processamento assincrono e resiliente",
-      "Automacao de 80% de processos manuais no sistema de gestao para haras",
-      "Melhoria de 30% no tempo de fechamento de contratos na plataforma de stands",
-    ],
-  },
-];
+import { useI18n } from "@/i18n";
 
 export function Experiences() {
+  const { t, locale } = useI18n();
+  const isCjk = locale === "zh-CN" || locale === "ja";
+
   return (
-    <div className="space-y-12">
-      {/* Section Header */}
-      <div className="flex justify-between items-end border-b border-outline-variant/20 pb-4">
-        <h2 className="text-4xl font-headline font-bold uppercase tracking-tighter">
-          Career Changelog
+    <div className="space-y-5">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2
+          className={`font-display font-medium tracking-[-0.02em] text-ink ${
+            isCjk ? "text-xl sm:text-2xl" : "text-[26px] leading-tight sm:text-[28px]"
+          }`}
+        >
+          {t.experience.title}
         </h2>
-        <span className="font-label text-xs text-on-surface-variant uppercase tracking-[0.2em]">
-          0x03 // History
+        <span className="tabular-nums font-mono text-[11px] text-ink-soft">
+          2023 – 2026
         </span>
       </div>
 
-      {/* Timeline */}
-      <div className="space-y-0 relative before:absolute before:left-[11px] before:top-4 before:bottom-4 before:w-px before:bg-outline-variant/20">
-        {experiencesData.map((experience, index) => (
-          <ExperienceItem
-            key={index}
-            experience={experience}
-            isLast={index === experiencesData.length - 1}
-          />
+      {/* Crisp two-column chronological timeline matching Direction A */}
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-6">
+        {t.experience.groups.map((group) => (
+          <div key={group.company} className="space-y-4">
+            <div className="border-b border-hairline pb-2.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="text-[15.5px] font-semibold tracking-[-0.01em] text-ink">
+                  {group.company}
+                </h3>
+                <span className="shrink-0 tabular-nums font-mono text-[10.5px] text-ink-soft">
+                  {group.totalDuration}
+                </span>
+              </div>
+              <p className="mt-0.5 font-mono text-[10.5px] text-ink-soft">
+                {group.location}
+              </p>
+            </div>
+
+            <div className="space-y-5 border-l border-hairline pl-4">
+              {group.roles.map((role) => (
+                <article key={role.title} className="relative space-y-2">
+                  <span
+                    aria-hidden="true"
+                    className="absolute -left-[20.5px] top-1.5 h-2 w-2 rounded-full border border-hairline-strong bg-paper"
+                  />
+                  <div>
+                    <h4 className="text-[13.5px] font-medium leading-snug text-ink">
+                      {role.title}
+                    </h4>
+                    <div className="mt-0.5 tabular-nums font-mono text-[10.5px] text-ink-soft">
+                      {role.period}
+                    </div>
+                  </div>
+
+                  <p className="text-[12.5px] leading-[1.55] text-ink-muted">
+                    {role.summary}
+                  </p>
+
+                  <ul className="space-y-1.5 text-[12px] leading-[1.5] text-ink-muted">
+                    {role.bullets.slice(0, 3).map((bullet, idx) => (
+                      <li key={idx} className="flex gap-2">
+                        <span className="text-hairline-strong" aria-hidden="true">
+                          •
+                        </span>
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          </div>
         ))}
       </div>
     </div>
   );
 }
-

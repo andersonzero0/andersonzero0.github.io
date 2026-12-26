@@ -1,137 +1,225 @@
-import { useState, useEffect } from "react";
-import { Menu, X, Terminal } from "lucide-react";
-import { motion } from "framer-motion";
-import { useMediaQuery } from "react-responsive";
+import { useEffect, useState } from "react";
+import { Menu, Moon, Sun, X } from "lucide-react";
+import { useI18n } from "@/i18n";
+import { LOCALES } from "@/i18n/types";
+import { useTheme } from "@/lib/theme";
 
-const navItems = [
-  { id: "hero", label: "HOME" },
-  { id: "stack", label: "STACK" },
-  { id: "projects", label: "PROJECTS" },
-  { id: "experience", label: "EXPERIENCE" },
-  { id: "contact", label: "CONTACT" },
-];
+interface HeaderProps {
+  onOpenCommand: () => void;
+}
 
-export function Header() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("hero");
-  const isMediumScreen = useMediaQuery({ query: "(min-width: 768px)" });
+export function Header({ onOpenCommand }: HeaderProps) {
+  const { locale, setLocale, t } = useI18n();
+  const { theme, toggleTheme } = useTheme();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeId, setActiveId] = useState("hero");
+
+  const navItems = [
+    { id: "projects", label: t.nav.projects },
+    { id: "experience", label: t.nav.experience },
+    { id: "stack", label: t.nav.stack },
+    { id: "contact", label: t.nav.contact },
+  ];
 
   useEffect(() => {
-    const handleScroll = () => {
-      const sections = navItems.map((item) => ({
-        id: item.id,
-        element: document.getElementById(item.id),
-      }));
-
-      // Check if we're at the bottom of the page
-      const isBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 10;
-      
-      // If at bottom, activate last section (contact)
+    const onScroll = () => {
+      const isBottom =
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 24;
       if (isBottom) {
-        setActiveSection('contact');
+        setActiveId("contact");
         return;
       }
-
-      // Get current scroll position with offset for header
-      const scrollPosition = window.scrollY + 200;
-
-      // Find which section is currently in view
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const section = sections[i];
-        if (section.element) {
-          const sectionTop = section.element.offsetTop;
-          if (scrollPosition >= sectionTop) {
-            setActiveSection(section.id);
-            break;
-          }
+      const ids = ["hero", "projects", "activity", "experience", "stack", "contact"];
+      const pos = window.scrollY + 180;
+      for (let i = ids.length - 1; i >= 0; i--) {
+        const el = document.getElementById(ids[i]);
+        if (el && pos >= el.offsetTop) {
+          setActiveId(ids[i]);
+          break;
         }
       }
     };
-
-    // Add scroll event listener
-    window.addEventListener("scroll", handleScroll);
-    // Call once on mount to set initial state
-    handleScroll();
-
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const handleNavClick = (id: string) => {
-    setIsMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      const offset = 100; // Offset for fixed header
-      const elementPosition = element.offsetTop - offset;
-      window.scrollTo({
-        top: elementPosition,
-        behavior: "smooth",
-      });
-      
-      // Force scroll event after smooth scroll animation completes
-      setTimeout(() => {
-        window.dispatchEvent(new Event('scroll'));
-      }, 500);
-    }
+  const scrollTo = (id: string) => {
+    setMenuOpen(false);
+    const el = document.getElementById(id);
+    if (!el) return;
+    window.scrollTo({ top: Math.max(0, el.offsetTop - 64), behavior: "smooth" });
   };
 
   return (
-    <nav className="fixed top-0 w-full z-50 bg-background/95 backdrop-blur-sm border-b border-white/5 flex justify-between items-center px-8 py-4">
-      {/* Logo */}
-      <a
-        href="#hero"
-        onClick={(e) => {
-          e.preventDefault();
-          handleNavClick("hero");
-        }}
-        className="text-xl font-bold text-accent tracking-widest font-headline uppercase tracking-tighter hover:text-primary transition-colors"
-      >
-        ANDERSON_DEV_V1
-      </a>
-
-      {/* Desktop Navigation */}
-      <motion.div
-        initial={{ height: 0, opacity: 0 }}
-        animate={{
-          height: isMenuOpen || isMediumScreen ? "auto" : 0,
-          opacity: isMenuOpen || isMediumScreen ? 1 : 0,
-        }}
-        transition={{ height: { duration: 0.3 }, opacity: { duration: 0.3 } }}
-        className={`${
-          isMenuOpen
-            ? "absolute top-full left-0 w-full bg-background border-b border-white/5 px-8 py-4 flex flex-col gap-4"
-            : "hidden"
-        } md:flex md:relative md:top-0 md:w-auto md:bg-transparent md:border-0 md:p-0 md:flex-row md:gap-8 md:items-center`}
-      >
-        {navItems.slice(1).map((item) => (
-          <a
-            key={item.id}
-            className={`font-headline uppercase tracking-tighter transition-colors ${
-              activeSection === item.id
-                ? "text-accent border-b border-accent pb-1"
-                : "text-on-surface-variant hover:text-on-surface"
-            }`}
-            href={`#${item.id}`}
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick(item.id);
-            }}
-          >
-            {item.label}
-          </a>
-        ))}
-      </motion.div>
-
-      {/* Icons */}
-      <div className="flex items-center gap-4">
-        <Terminal className="text-accent" size={20} />
-        <button
-          className="md:hidden text-on-surface"
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
+    <header className="sticky top-0 z-40 w-full border-b border-hairline bg-paper">
+      <div className="mx-auto flex h-14 max-w-[1180px] items-center justify-between gap-4 px-5 sm:px-8">
+        {/* Wordmark */}
+        <a
+          href="#hero"
+          onClick={(e) => {
+            e.preventDefault();
+            scrollTo("hero");
+          }}
+          className="whitespace-nowrap text-[14px] font-semibold tracking-[-0.015em] text-ink transition-opacity hover:opacity-70"
         >
-          {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+          Anderson Viana
+        </a>
+
+        {/* Primary nav */}
+        <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
+          {navItems.map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo(item.id);
+              }}
+              className={`whitespace-nowrap text-[13px] transition-colors ${
+                activeId === item.id
+                  ? "font-medium text-ink underline decoration-ink underline-offset-[21px]"
+                  : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        {/* Locale switcher + quiet utilities */}
+        <div className="flex items-center gap-3.5 sm:gap-4">
+          <div
+            role="group"
+            aria-label="Language"
+            className="hidden items-center text-[11.5px] font-medium lg:flex"
+          >
+            {LOCALES.map((loc, idx) => (
+              <span key={loc.code} className="inline-flex items-center">
+                {idx > 0 && (
+                  <span className="mx-1.5 text-hairline-strong" aria-hidden="true">
+                    /
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setLocale(loc.code)}
+                  aria-pressed={locale === loc.code}
+                  className={`transition-colors ${
+                    locale === loc.code
+                      ? "text-ink underline decoration-ink underline-offset-4"
+                      : "text-ink-soft hover:text-ink"
+                  }`}
+                >
+                  {loc.short}
+                </button>
+              </span>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenCommand}
+            aria-label={t.command.title}
+            className="hidden rounded-sm border border-hairline bg-surface px-1.5 py-0.5 font-mono text-[10.5px] text-ink-muted transition-colors hover:border-hairline-strong hover:text-ink sm:inline-flex"
+          >
+            ⌘K
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={t.nav.toggleTheme}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-sm text-ink-muted transition-colors hover:bg-surface hover:text-ink"
+          >
+            {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+          </button>
+
+          <a
+            href="./curriculo.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden whitespace-nowrap font-mono text-[11px] text-ink underline decoration-hairline-strong underline-offset-4 transition-colors hover:text-ochre hover:decoration-ochre sm:inline-block"
+          >
+            {t.nav.cv} ↗
+          </a>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label={t.nav.openMenu}
+            aria-expanded={menuOpen}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-sm text-ink hover:bg-surface md:hidden"
+          >
+            {menuOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
       </div>
-    </nav>
+
+      {menuOpen && (
+        <div className="border-t border-hairline bg-paper px-5 py-5 md:hidden">
+          <div className="flex flex-col gap-3">
+            {navItems.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollTo(item.id);
+                }}
+                className="text-sm font-medium text-ink"
+              >
+                {item.label}
+              </a>
+            ))}
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-4 border-t border-hairline pt-4 text-xs">
+              <div className="flex items-center">
+                {LOCALES.map((loc, idx) => (
+                  <span key={loc.code} className="inline-flex items-center">
+                    {idx > 0 && (
+                      <span className="mx-1.5 text-hairline-strong" aria-hidden="true">
+                        /
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setLocale(loc.code)}
+                      className={
+                        locale === loc.code
+                          ? "font-semibold text-ink underline underline-offset-4"
+                          : "text-ink-soft"
+                      }
+                    >
+                      {loc.short}
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <div className="flex items-center gap-4 font-mono">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenCommand();
+                  }}
+                  className="text-ink-muted underline underline-offset-4"
+                >
+                  ⌘K
+                </button>
+                <a
+                  href="./curriculo.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-ink underline underline-offset-4"
+                >
+                  {t.nav.cv}.pdf ↗
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </header>
   );
 }
-
